@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Wellness - SEQ-C</title>
+    <style>
+        :root {
+            --primary: #6366f1; /* Soft Indigo */
+            --primary-light: #e0e7ff;
+            --secondary: #ec4899; /* Warm Pink */
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #f1f5f9;
+            --success: #10b981;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body {
+            background-color: #e2e8f0; /* Darker background for desktop to frame the app */
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile App Container */
+        .app-container {
+            width: 100%;
+            max-width: 420px; /* Closer to standard mobile width */
+            background: var(--bg-color);
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Banner */
+        .banner {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            padding: 40px 20px 70px; /* Extra bottom padding for overlap */
+            text-align: center;
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+        }
+
+        .banner h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 5px; }
+        .banner h2 { font-size: 1rem; font-weight: 300; opacity: 0.9; margin-bottom: 5px; }
+        .banner p { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8; }
+
+        /* Overlapping Profile Area */
+        .profile-section {
+            text-align: center;
+            margin-top: -50px; /* Pulls image up into the banner */
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--card-bg);
+            box-shadow: var(--shadow-sm);
+            background-color: white;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Intro Screen */
+        #intro-screen { text-align: center; background: var(--card-bg); padding: 30px 20px; border-radius: 24px; box-shadow: var(--shadow-lg); margin-top: 10px;}
+        .intro-title { font-size: 1.3rem; color: var(--text-main); margin-bottom: 12px; font-weight: 700;}
+        .intro-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.6;}
+        .scale-info { background: var(--border); padding: 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); display: inline-block; margin-bottom: 24px;}
+
+        /* Modern Progress Bar */
+        .progress-wrapper { display: none; margin-bottom: 24px; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+        .progress-track { width: 100%; background-color: #cbd5e1; border-radius: 10px; height: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px;}
+
+        /* Flash Card */
+        .flash-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px 24px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            animation: fadeInScale 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        /* Redesigned Answer Options (List Style) */
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-item:hover, .option-item:active { border-color: var(--primary-light); background-color: var(--primary-light); color: var(--primary); }
+        
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .option-item:active .radio-circle { border-color: var(--primary); background-color: var(--primary); box-shadow: inset 0 0 0 4px var(--primary-light); }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 15px rgba(99, 102, 241, 0.3);
+            margin-top: 20px;
+        }
+        .btn:active { transform: translateY(2px); box-shadow: 0 4px 6px rgba(99, 102, 241, 0.3); }
+        
+        .btn-text {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            box-shadow: none;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        .btn-text:active { transform: none; color: var(--primary); }
+
+        /* Results Screen */
+        #results-screen { display: none; animation: fadeInScale 0.5s ease-out; }
+        
+        .result-header { text-align: center; margin-bottom: 24px; }
+        .result-header h3 { color: var(--text-main); font-size: 1.4rem; }
+        .result-header p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .score-box { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 16px; border: 1px solid var(--border); }
+        
+        .score-metric { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+        .score-name { font-weight: 700; color: var(--text-main); font-size: 1rem; }
+        .score-value { font-weight: 800; font-size: 1.2rem; }
+        
+        .bar-bg { width: 100%; background: var(--border); height: 8px; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 1.2s cubic-bezier(0.1, 0.8, 0.2, 1); }
+
+        /* Specific scale colors */
+        .c-academic { color: #3b82f6; } .bg-academic { background-color: #3b82f6; }
+        .c-social { color: var(--success); } .bg-social { background-color: var(--success); }
+        .c-emotional { color: #f59e0b; } .bg-emotional { background-color: #f59e0b; }
+        .c-total { color: var(--primary); } .bg-total { background: linear-gradient(90deg, var(--secondary), var(--primary)); }
+
+        .total-box { border: 2px solid var(--primary-light); background: #fafaf9; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Curved Gradient Banner -->
+    <div class="banner">
+        <h1>Ramya Sundaram</h1>
+        <h2>Celebrating wellbeing</h2>
+        <p>Health & Wellness Services</p>
+    </div>
+
+    <!-- Overlapping Profile Image -->
+    <div class="profile-section">
+        <img src="profile.png" alt="Ramya Sundaram" class="profile-img" onerror="this.src='https://via.placeholder.com/100/6366f1/FFFFFF?text=RS'">
+    </div>
+
+    <div class="content">
+        <!-- Intro Screen -->
+        <div id="intro-screen">
+            <h3 class="intro-title">Self-Efficacy Evaluation</h3>
+            <p class="intro-desc">Welcome to your interactive assessment. Answer 24 questions to generate your academic, social, and emotional wellbeing profile.</p>
+            <div class="scale-info">
+                1 = Not at all &nbsp;&nbsp;|&nbsp;&nbsp; 5 = Very well
+            </div>
+            <button class="btn" onclick="startApp()">Begin Assessment</button>
+        </div>
+
+        <!-- Sleek Progress Tracker -->
+        <div class="progress-wrapper" id="progress-wrapper">
+            <div class="progress-header">
+                <span>Progress</span>
+                <span id="progress-text">1 / 24</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Modern Flash Card -->
+        <div class="flash-card" id="flash-card">
+            <div class="question-text" id="question-text">Question text goes here?</div>
+            <div class="options-list">
+                <div class="option-item" onclick="selectOption(1)">
+                    <span>1. Not at all</span> <div class="radio-circle"></div>
+                </div>
+                <div class="option-item" onclick="selectOption(2)">
+                    <span>2. Slightly</span> <div class="radio-circle"></div>
+                </div>
+                <div class="option-item" onclick="selectOption(3)">
+                    <span>3. Moderately</span> <div class="radio-circle"></div>
+                </div>
+                <div class="option-item" onclick="selectOption(4)">
+                    <span>4. Well</span> <div class="radio-circle"></div>
+                </div>
+                <div class="option-item" onclick="selectOption(5)">
+                    <span>5. Very well</span> <div class="radio-circle"></div>
+                </div>
+            </div>
+            <button class="btn btn-text" id="btn-back" onclick="goBack()" style="display: none;">← Previous Question</button>
+        </div>
+
+        <!-- Refined Results Screen -->
+        <div id="results-screen">
+            <div class="result-header">
+                <h3>Wellbeing Profile</h3>
+                <p>Your calculated self-efficacy scores</p>
+            </div>
+
+            <div class="score-box">
+                <div class="score-metric">
+                    <span class="score-name">Academic Efficacy</span>
+                    <span class="score-value c-academic" id="score-academic">0/40</span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill bg-academic" id="bar-academic"></div></div>
+            </div>
+
+            <div class="score-box">
+                <div class="score-metric">
+                    <span class="score-name">Social Efficacy</span>
+                    <span class="score-value c-social" id="score-social">0/40</span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill bg-social" id="bar-social"></div></div>
+            </div>
+
+            <div class="score-box">
+                <div class="score-metric">
+                    <span class="score-name">Emotional Efficacy</span>
+                    <span class="score-value c-emotional" id="score-emotional">0/40</span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill bg-emotional" id="bar-emotional"></div></div>
+            </div>
+
+            <div class="score-box total-box">
+                <div class="score-metric">
+                    <span class="score-name">Total Self-Efficacy</span>
+                    <span class="score-value c-total" id="score-total">0/120</span>
+                </div>
+                <div class="bar-bg" style="height: 12px;"><div class="bar-fill bg-total" id="bar-total"></div></div>
+            </div>
+            
+            <button class="btn" onclick="location.reload()">Start New Assessment</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "How well can you get teachers to help you when you get stuck on schoolwork?",
+        "How well can you express your opinions when other classmates disagree with you?",
+        "How well do you succeed in cheering yourself up when an unpleasant event has happened?",
+        "How well can you study when there are other interesting things to do?",
+        "How well do you succeed in becoming calm again when you are very scared?",
+        "How well can you become friends with other children?",
+        "How well can you study a chapter for a test?",
+        "How well can you have a chat with an unfamiliar person?",
+        "How well can you prevent to become nervous?",
+        "How well do you succeed in finishing all your homework every day?",
+        "How well can you work in harmony with your classmates?",
+        "How well can you control your feelings?",
+        "How well can you pay attention during every class?",
+        "How well can you tell other children that they are doing something that you don't like?",
+        "How well can you give yourself a pep-talk when you feel low?",
+        "How well do you succeed in understanding all subjects in school?",
+        "How well can you tell a funny event to a group of children?",
+        "How well can you tell a friend that you don't feel well?",
+        "How well do you succeed in satisfying your parents with your schoolwork?",
+        "How well do you succeed in staying friends with other children?",
+        "How well do you succeed in suppressing unpleasant thoughts?",
+        "How well do you succeed in passing a test?",
+        "How well do you succeed in preventing quarrels with other children?",
+        "How well do you succeed in not worrying about things that might happen?"
+    ];
+
+    const academicItems = [1, 4, 7, 10, 13, 16, 19, 22];
+    const socialItems = [2, 6, 8, 11, 14, 17, 20, 23];
+    const emotionalItems = [3, 5, 9, 12, 15, 18, 21, 24];
+
+    let currentIndex = 0;
+    let answers = [];
+
+    const introScreen = document.getElementById('intro-screen');
+    const flashCard = document.getElementById('flash-card');
+    const resultsScreen = document.getElementById('results-screen');
+    const progressWrapper = document.getElementById('progress-wrapper');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const questionText = document.getElementById('question-text');
+    const btnBack = document.getElementById('btn-back');
+
+    function startApp() {
+        introScreen.style.display = 'none';
+        progressWrapper.style.display = 'block';
+        flashCard.style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        // Reset animation
+        flashCard.style.animation = 'none';
+        flashCard.offsetHeight; 
+        flashCard.style.animation = 'fadeInScale 0.4s ease-out forwards';
+
+        // Add 1 to index because arrays start at 0, but humans read from 1
+        let currentHumanNumber = currentIndex + 1;
+        
+        questionText.innerText = `${currentHumanNumber}. ${questions[currentIndex]}`;
+        progressText.innerText = `${currentHumanNumber} / ${questions.length}`;
+        progressBar.style.width = `${((currentIndex) / questions.length) * 100}%`;
+        
+        btnBack.style.display = currentIndex > 0 ? 'block' : 'none';
+    }
+
+    function selectOption(value) {
+        answers[currentIndex] = value;
+        
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            setTimeout(loadQuestion, 180); 
+        } else {
+            progressBar.style.width = '100%';
+            progressText.innerText = `${questions.length} / ${questions.length}`;
+            setTimeout(calculateAndShowResults, 400);
+        }
+    }
+
+    function goBack() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            loadQuestion();
+        }
+    }
+
+    function calculateAndShowResults() {
+        flashCard.style.display = 'none';
+        progressWrapper.style.display = 'none';
+        resultsScreen.style.display = 'block';
+
+        let scores = { academic: 0, social: 0, emotional: 0, total: 0 };
+
+        answers.forEach((val, idx) => {
+            let qNum = idx + 1;
+            scores.total += val;
+            if (academicItems.includes(qNum)) scores.academic += val;
+            if (socialItems.includes(qNum)) scores.social += val;
+            if (emotionalItems.includes(qNum)) scores.emotional += val;
+        });
+
+        const maxSub = 40; 
+        const maxTotal = 120; 
+
+        document.getElementById('score-academic').innerText = `${scores.academic}/${maxSub}`;
+        document.getElementById('score-social').innerText = `${scores.social}/${maxSub}`;
+        document.getElementById('score-emotional').innerText = `${scores.emotional}/${maxSub}`;
+        document.getElementById('score-total').innerText = `${scores.total}/${maxTotal}`;
+
+        setTimeout(() => {
+            document.getElementById('bar-academic').style.width = `${(scores.academic / maxSub) * 100}%`;
+            document.getElementById('bar-social').style.width = `${(scores.social / maxSub) * 100}%`;
+            document.getElementById('bar-emotional').style.width = `${(scores.emotional / maxSub) * 100}%`;
+            document.getElementById('bar-total').style.width = `${(scores.total / maxTotal) * 100}%`;
+        }, 150);
+    }
+</script>
+</body>
+</html>
